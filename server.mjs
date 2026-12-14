@@ -97,11 +97,12 @@ async function scan() {
   setTimeout(scan, Math.min(300000, (demo ? 2500 : 60000) * 2 ** failures));
 }
 const app = express();
+const localHosts = new Set(["localhost:" + PORT, "127.0.0.1:" + PORT]);
 app.use((req, res, next) => {
   if (
-    req.headers.host !== "127.0.0.1:" + PORT ||
+    !localHosts.has(req.headers.host) ||
     (req.method === "POST" &&
-      (req.headers.origin !== "http://127.0.0.1:" + PORT ||
+      (req.headers.origin !== "http://" + req.headers.host ||
         !req.is("application/json")))
   )
     return res.sendStatus(403);

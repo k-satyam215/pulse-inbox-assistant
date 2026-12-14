@@ -56,7 +56,15 @@ test(
     }
     try {
       assert.equal((await start()).log.length, 0);
-      assert.equal(await post("inject"), 200);
+      const local = "http://localhost:" + PORT;
+      const localState = await fetch(local + "/state");
+      assert.equal(localState.status, 200);
+      const inject = await fetch(local + "/act", {
+        method: "POST",
+        headers: { origin: local, "content-type": "application/json" },
+        body: JSON.stringify({ op: "inject" }),
+      });
+      assert.equal(inject.status, 200);
       const s = await waitFor((s) => s.tasks.length === 1);
       assert.equal(s.tasks[0].mail.length, 2);
       const approval = { id: "ask", text: "Thanks", index: 2 };

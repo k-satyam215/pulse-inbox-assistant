@@ -24,7 +24,7 @@ npm test
 npm start
 ```
 
-Open http://127.0.0.1:4321 in a browser. Use this exact host because Express checks the Host and Origin headers. Startup bundles React with esbuild and launches a separate MCP mail server over stdio. No cloud API, account or model download is needed for the test inbox.
+Open http://localhost:4321 as shown in the demo. If your system resolves localhost to IPv6 only, use http://127.0.0.1:4321. Express listens on IPv4 loopback and checks that each action comes from the same origin. Startup bundles React with esbuild and launches a separate MCP mail server over stdio. No cloud API, account or model download is needed for the test inbox.
 
 ## Reproduce the walkthrough
 
@@ -68,5 +68,5 @@ React single chat <-- /state, /act --> Express + local JSON
 
 Designed for one trusted local user and one running instance per mailbox. No authentication, encrypted database or background OS service. Keep .data and .env private. The browser must be open for visible alerts and the server must be running to scan. Use a small test inbox. Only the latest 30 INBOX messages up to 3 MB each are considered. Attachments and Sent mail are excluded. Body excerpts are truncated. The fallback grouping can miss multi-sender discussions or merge unrelated subjects.
 
-One action per thread. Closed threads remain muted even if a new request arrives there. English patterns can miss implied tasks and misread quoted text or unrelated dates. Dates without a time default to 5 PM server time. Confirm time zones and draft wording against the source. The optional model can make mistakes. No autonomous sending, calendar writes or attachment uploads.
+One action per thread. Closed threads remain muted even if a new request arrives there. Pulse prioritizes deadline phrases such as “by Friday” and ignores unrelated meeting dates in surrounding messages. English patterns can still miss implied tasks or misread quoted text and ambiguous dates. Dates without a time default to 5 PM server time. Confirm time zones and draft wording against the source. The optional model can make mistakes. No autonomous sending, calendar writes or attachment uploads.
 
