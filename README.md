@@ -2,6 +2,16 @@
 
 A single-session inbox assistant for the GoTec.AI engineering assignment. Pulse notices requests in the background, shows their source, and keeps the user in control of replies.
 
+**[Watch the Chrome demo (3:49, MP4)](https://raw.githubusercontent.com/k-satyam215/pulse-inbox-assistant/main/Pulse-Chrome-Final.mp4)** · [Download video](https://github.com/k-satyam215/pulse-inbox-assistant/raw/refs/heads/main/Pulse-Chrome-Final.mp4)
+
+The walkthrough uses a simulated inbox and the running app. No email is sent.
+
+- **0:55** A new message triggers an alert without a chat prompt.
+- **1:28** Open the related emails and ask about the deadline.
+- **2:03** Draft, edit and approve a simulated reply.
+- **2:36** Complete the task and refresh to check that it stays closed.
+- **2:58** Explore the React, Express and MCP source in VS Code for the Web.
+
 ![A proactive alert with a deadline and source thread](preview.png)
 
 ## Run locally
