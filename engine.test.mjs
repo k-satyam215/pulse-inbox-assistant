@@ -58,3 +58,32 @@ test("cancellation stops action", () => {
   ingest(s, [ask, { ...brief, id: "3", body: "No longer needed." }]);
   assert.equal(s.tasks[0].status, "cancelled");
 });
+
+test("an earlier meeting is not a due date", () => {
+  const s = { log: [], tasks: [] };
+  ingest(s, [
+    { ...brief, body: "We met yesterday." },
+    { ...ask, body: "Please send the deck." },
+  ]);
+  assert.equal(s.tasks[0].due, null);
+});
+test("prefer the delivery deadline over a meeting in the same sentence", () => {
+  const s = { log: [], tasks: [] };
+  ingest(s, [
+    {
+      ...ask,
+      body: "For Friday's review, please submit the deck by tomorrow at 10 AM.",
+    },
+  ]);
+  assert.equal(s.tasks[0].due, +new Date(2026, 11, 15, 10));
+});
+test("an informational follow-up preserves the deadline and reminder state", () => {
+  const s = setup();
+  const deadline = s.tasks[0].due;
+  remind(s, deadline - 1000);
+  ingest(s, [ask, { ...brief, id: "3", body: "The team met yesterday." }]);
+  assert.equal(s.tasks[0].due, deadline);
+  assert.equal(s.tasks[0].reminded, true);
+  assert.equal(s.log.length, 2);
+  assert.equal(s.tasks[0].mail.length, 2);
+});

@@ -8,20 +8,41 @@ export function analyze(messages) {
     )
   )
     return { closed: true };
-  const request = [...messages]
-    .reverse()
-    .flatMap((m) => m.body.split(/(?<=[.!?])\s+|\n/))
-    .find((s) =>
-      /\b(please|can you|could you|kindly|submit|need you|action required|deadline|due by|pending approval|waiting for)\b/i.test(
-        s,
-      ),
-    );
-  if (!request) return null;
-  const date = messages
+  const actionable =
+    /\b(please|can you|could you|kindly|submit|need you|action required|deadline|due by|pending approval|waiting for)\b/i;
+  const sentences = messages
     .slice()
     .reverse()
-    .map((m) => parse(m.body, new Date(m.at), { forwardDate: true })[0])
-    .find(Boolean);
+    .flatMap((m) =>
+      m.body
+        .split(/(?<=[.!?])\s+|\n/)
+        .map((text) => ({ text: text.trim(), at: m.at })),
+    );
+  const match = sentences.find((s) => actionable.test(s.text));
+  if (!match) return null;
+  const request = match.text;
+  // A meeting date in the surrounding thread isn't necessarily a deadline.
+  let date;
+  for (const sentence of sentences) {
+    const explicit =
+      /\b(deadline|due|moved to|extended to|rescheduled to|no later than|by|before)\b/i;
+    if (
+      sentence !== match &&
+      !explicit.test(sentence.text) &&
+      !actionable.test(sentence.text)
+    )
+      continue;
+    const dates = parse(sentence.text, new Date(sentence.at), {
+      forwardDate: true,
+    });
+    date =
+      dates.find((d) =>
+        /\b(by|before|due|deadline|no later than|moved to|extended to|rescheduled to)\s*(?:is|on|:)?\s*$/i.test(
+          sentence.text.slice(0, d.index),
+        ),
+      ) || dates[0];
+    if (date) break;
+  }
   const d = date?.start.date();
   if (d && !date.start.isCertain("hour")) d.setHours(17, 0, 0, 0);
   return { request: request.slice(0, 350), due: d?.getTime() || null };
